@@ -27,9 +27,9 @@ const DEFAULT_PTO_DATA = {
     { month: "October", date: "Oct 26", title: "PTO Meeting (8:15 AM – Library)", desc: "Trunk or Treat logistics and November Book Fair planning.", link: "#meetings", color: "sage", isMeeting: true },
     { month: "October", date: "Oct 30", title: "Trunk or Treat", desc: "Decorated car trunks, candy, and festive family fun in the school parking lot.", link: "#committees", color: "sage" },
     { month: "October", date: "Oct 30", title: "Halloween Parade", desc: "Our beloved morning costume parade on campus for students and families.", link: "#events", color: "sage" },
-    { month: "November", date: "Nov 12–19", title: "Book Fair", desc: "Stock up on great reads! Every book purchased helps grow our school and classroom libraries.", link: "#committees", color: "sky" },
-    { month: "November", date: "Nov 30**", title: "PTO Meeting (8:15 AM – Library)", desc: "Holiday Gift Shop & Winter events planning (5th Monday due to Thanksgiving).", link: "#meetings", color: "sky", isMeeting: true },
-    { month: "December", date: "Dec 1–4", title: "Family Gift Basket Collection", desc: "Classrooms and families donate themed items for our seasonal raffle baskets.", link: "#events", color: "gold" },
+    { month: "November", date: "Nov 12–19", title: "Book Fair", desc: "Stock up on great reads! Every book purchased helps grow our school and classroom libraries.", link: "#committees", signupUrl: "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/", color: "sky" },
+    { month: "November", date: "Nov 30", title: "PTO Meeting (8:15 AM – Library)", desc: "Holiday Gift Shop & Winter events planning (5th Monday due to Thanksgiving).", link: "#meetings", color: "sky", isMeeting: true },
+    { month: "December", date: "Dec 1–4", title: "Family Gift Basket Collection", desc: "During that time, gifts are collected to create holiday baskets for families at our school that need a little help making the holidays magical.", link: "#events", color: "gold" },
     { month: "December", date: "Dec 7–11", title: "Holiday Gift Shop", desc: "Students shop for affordable, kid-friendly holiday gifts for family members and loved ones.", link: "#events", color: "gold" },
     { month: "January", date: "Jan 25", title: "PTO Meeting (8:15 AM – Library)", desc: "Mid-year budget check-in and February family events prep.", link: "#meetings", color: "sage", isMeeting: true },
     { month: "January", date: "Jan 29", title: "Chuck E Cheese Night", desc: "Dine and play out with Owl families! A percentage of sales comes right back to Old Orchard PTO.", link: "#events", color: "sage" },
@@ -55,7 +55,7 @@ const DEFAULT_PTO_DATA = {
     { month: "August", date: "August 24", timeLoc: "8:15 AM – School Library", desc: "Welcome back meeting, annual budget overview, and Fall event planning.", note: "Regular" },
     { month: "September", date: "September 28", timeLoc: "8:15 AM – School Library", desc: "PowerUp Fun Run final prep and Fall Festival wrap-up.", note: "Regular" },
     { month: "October", date: "October 26", timeLoc: "8:15 AM – School Library", desc: "Trunk or Treat logistics and November Book Fair planning.", note: "Regular" },
-    { month: "November", date: "November 30**", timeLoc: "8:15 AM – School Library", desc: "Holiday Gift Shop & Winter events planning.", note: "**4th Monday is during Thanksgiving break" },
+    { month: "November", date: "November 30", timeLoc: "8:15 AM – School Library", desc: "Holiday Gift Shop & Winter events planning.", note: "4th Monday is during Thanksgiving break" },
     { month: "December", date: "NO DECEMBER MEETING", timeLoc: "Happy Holidays!", desc: "No general PTO meeting in December. Enjoy the winter break with family!", note: "NoMeeting" },
     { month: "January", date: "January 25", timeLoc: "8:15 AM – School Library", desc: "Mid-year budget check-in and February family events prep.", note: "Regular" },
     { month: "February", date: "February 22", timeLoc: "8:15 AM – School Library", desc: "Read Across America, Read-A-Thon, and Variety Show planning.", note: "Regular" },
@@ -280,7 +280,11 @@ function renderSpotlightBanner(eventsList, meetingsList) {
     if (!items.length) {
       return `<li class="text-sm text-slate-600 italic">No scheduled events this month.</li>`;
     }
-    return items.map((ev) => `
+    return items.map((ev) => {
+      const isBookFair = ev.title && ev.title.toLowerCase().includes("book fair");
+      const signupUrl = ev.signupUrl || (isBookFair ? "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/" : "");
+      const isMeeting = ev.isMeeting || (ev.title && ev.title.toLowerCase().includes("pto meeting"));
+      return `
       <li class="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-slate-200/80 shadow-xs">
         <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${badgeColor}">
           ${escapeHTML(ev.date)}
@@ -288,19 +292,40 @@ function renderSpotlightBanner(eventsList, meetingsList) {
         <div class="min-w-0 flex-1">
           <p class="font-bold text-[#1B2668] text-sm sm:text-base leading-snug">${escapeHTML(ev.title)}</p>
           ${ev.desc ? `<p class="text-xs text-slate-600 mt-0.5">${escapeHTML(ev.desc)}</p>` : ""}
+          ${signupUrl ? `
+            <a
+              href="${escapeHTML(signupUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2668] hover:bg-[#121A4A] text-white font-display font-bold text-xs transition shadow-2xs"
+            >
+              <span>Sign Up to Help</span>
+              <span>&rarr;</span>
+            </a>
+          ` : ""}
+          ${isMeeting ? `
+            <a
+              href="https://zoom.us/j/YOUR_ZOOM_MEETING_ID"
+              data-config-link="zoom"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2D8CFF]/10 hover:bg-[#2D8CFF] text-[#1A73E8] hover:text-white font-display font-bold text-xs transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Join via Zoom</span>
+              <span>&rarr;</span>
+            </a>
+          ` : ""}
         </div>
       </li>
-    `).join("");
+    `;
+    }).join("");
   };
 
-  const meetingText = currentMeeting
-    ? `${escapeHTML(currentMeeting.date)} (${escapeHTML(currentMeeting.timeLoc)})`
-    : "4th Monday of the month at 8:15 AM in the School Library";
-
   spotlightContainer.innerHTML = `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
       <!-- Current Month Card -->
-      <div class="lg:col-span-5 rounded-2xl bg-[#FDF8F2] border-2 border-[#F5B716] p-5 flex flex-col justify-between shadow-sm">
+      <div class="rounded-2xl bg-[#FDF8F2] border-2 border-[#F5B716] p-5 flex flex-col justify-between shadow-sm">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#F5B716] text-[#1B2668]">
@@ -316,7 +341,7 @@ function renderSpotlightBanner(eventsList, meetingsList) {
       </div>
 
       <!-- Next Month Card -->
-      <div class="lg:col-span-4 rounded-2xl bg-white/95 border border-white/25 p-5 flex flex-col justify-between shadow-sm">
+      <div class="rounded-2xl bg-white/95 border border-white/25 p-5 flex flex-col justify-between shadow-sm">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#E0F4FF] text-[#1B2668]">
@@ -328,27 +353,6 @@ function renderSpotlightBanner(eventsList, meetingsList) {
             ${buildEventItems(nextEvents, "bg-[#D81E28] text-white")}
           </ul>
         </div>
-      </div>
-
-      <!-- Next PTO Meeting Callout -->
-      <div class="lg:col-span-3 rounded-2xl bg-[#131b4d] border border-white/15 p-5 text-white flex flex-col justify-between">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-white/10 text-[#F5B716] mb-3">
-            General PTO Meeting
-          </span>
-          <h4 class="font-display text-lg font-bold text-white leading-snug mb-1.5">
-            ${escapeHTML(currentMonth)} Meeting
-          </h4>
-          <p class="text-sm text-[#F5B716] font-semibold mb-2">${meetingText}</p>
-          <p class="text-xs text-slate-200 leading-relaxed">
-            ${currentMeeting && currentMeeting.note && currentMeeting.note !== "Regular" && currentMeeting.note !== "NoMeeting"
-              ? escapeHTML(currentMeeting.note)
-              : "All Old Orchard parents, guardians, and teachers are warmly invited!"}
-          </p>
-        </div>
-        <a href="#meetings" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
-          View All 26–27 Meeting Dates &rarr;
-        </a>
       </div>
     </div>
   `;
