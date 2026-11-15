@@ -287,7 +287,7 @@ function renderSpotlightBanner(eventsList, meetingsList) {
       return `
       <li class="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-slate-200/80 shadow-xs">
         <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${badgeColor}">
-          ${escapeHTML(ev.date)}
+          ${escapeHTML((ev.date || "").replace(/\*\*/g, ""))}
         </span>
         <div class="min-w-0 flex-1">
           <p class="font-bold text-[#1B2668] text-sm sm:text-base leading-snug">${escapeHTML(ev.title)}</p>
