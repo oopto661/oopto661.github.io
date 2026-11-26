@@ -1,5 +1,5 @@
 /**
- * Old Orchard Elementary PTO — "Zero-Tech Parent" Live Google Sheet Sync & Interactive UI
+ * Old Orchard PTO — "Zero-Tech Parent" Live Google Sheet Sync & Interactive UI
  * =========================================================================================
  * HOW TO CONNECT YOUR GOOGLE SHEET (OPTIONAL):
  * 1. Import `pto-website-template.csv` into Google Sheets.
@@ -686,7 +686,7 @@ function applySyncedDataToDOM(data) {
               <span class="text-xs font-medium text-slate-400">${escapeHTML(member.term)}</span>
             </div>
             <h3 class="font-display text-xl font-bold text-[#1B2668] mb-1">${escapeHTML(member.name)}</h3>
-            <p class="text-xs text-slate-500">Old Orchard Elementary PTO</p>
+            <p class="text-xs text-slate-500">Old Orchard PTO</p>
           </div>
           ${member.email ? `
             <div class="mt-4 pt-3 border-t border-slate-100">
