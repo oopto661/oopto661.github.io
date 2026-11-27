@@ -736,7 +736,12 @@ function applySyncedDataToDOM(data) {
     }
     if (data.links.PTO_Contact_Email && data.links.PTO_Contact_Email.label) {
       document.querySelectorAll("[data-config-email]:not([data-config-email='yearbook'])").forEach((el) => {
-        el.textContent = data.links.PTO_Contact_Email.label;
+        const span = el.querySelector("span");
+        if (span) {
+          span.textContent = data.links.PTO_Contact_Email.label;
+        } else {
+          el.textContent = data.links.PTO_Contact_Email.label;
+        }
         el.setAttribute("href", `mailto:${data.links.PTO_Contact_Email.label}`);
       });
     }
@@ -747,7 +752,12 @@ function applySyncedDataToDOM(data) {
     }
     if (data.links.Yearbook_Email && data.links.Yearbook_Email.label) {
       document.querySelectorAll("[data-config-email='yearbook']").forEach((el) => {
-        el.textContent = data.links.Yearbook_Email.label;
+        const span = el.querySelector("span");
+        if (span) {
+          span.textContent = data.links.Yearbook_Email.label;
+        } else {
+          el.textContent = data.links.Yearbook_Email.label;
+        }
         el.setAttribute("href", `mailto:${data.links.Yearbook_Email.label}`);
       });
     }
@@ -759,6 +769,7 @@ function applySyncedDataToDOM(data) {
   }
 
   highlightActiveMonthsInDOM();
+  enhanceEmailLinks();
 }
 
 /**
@@ -1060,10 +1071,81 @@ function setupLanguageToggle() {
   }
 }
 
+/**
+ * Enhance all mailto: links with a 1-click "Copy" button so desktop/Chromebook
+ * users without a default mail app can copy any PTO email address effortlessly.
+ */
+function enhanceEmailLinks() {
+  const copyIconSVG = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+  const checkIconSVG = `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+
+  const copyText = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  };
+
+  document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
+    if (link.dataset.copyEnhanced === "true") return;
+    link.dataset.copyEnhanced = "true";
+
+    const isDarkBg = Boolean(link.closest("footer, .bg-\\[\\#1B2668\\], .bg-\\[\\#121A4A\\]"));
+    const baseStyle = isDarkBg
+      ? "bg-white/15 hover:bg-white/25 text-white border-white/20"
+      : "bg-slate-100 hover:bg-[#1B2668] text-slate-600 hover:text-white border-slate-200/90";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `copy-email-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition cursor-pointer select-none align-middle ${baseStyle}`;
+    btn.setAttribute("aria-label", "Copy email address");
+    btn.setAttribute("title", "Copy email address");
+    btn.innerHTML = `${copyIconSVG}<span class="copy-email-label">Copy</span>`;
+
+    let resetTimer = null;
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const href = link.getAttribute("href") || "";
+      const email = href.replace(/^mailto:/i, "").split("?")[0].trim();
+      if (!email) return;
+
+      try {
+        await copyText(email);
+        if (resetTimer) clearTimeout(resetTimer);
+        btn.classList.add("!bg-[#E2F0CB]", "!text-[#275918]", "!border-[#c5e09b]");
+        btn.innerHTML = `${checkIconSVG}<span class="copy-email-label">Copied!</span>`;
+        resetTimer = setTimeout(() => {
+          btn.classList.remove("!bg-[#E2F0CB]", "!text-[#275918]", "!border-[#c5e09b]");
+          btn.innerHTML = `${copyIconSVG}<span class="copy-email-label">Copy</span>`;
+        }, 1800);
+      } catch (err) {
+        console.warn("Clipboard copy failed:", err);
+      }
+    });
+
+    const wrapper = document.createElement("span");
+    wrapper.className = "inline-flex items-center flex-wrap gap-1.5 align-middle";
+    link.parentNode.insertBefore(wrapper, link);
+    wrapper.appendChild(link);
+    wrapper.appendChild(btn);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initGoogleSheetSync();
   setupCalendarFilters();
   setupContactForm();
   setupUIInteractions();
   setupLanguageToggle();
+  enhanceEmailLinks();
 });
