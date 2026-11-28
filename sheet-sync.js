@@ -29,7 +29,7 @@ const DEFAULT_PTO_DATA = {
     { month: "October", date: "Oct 30", title: "Halloween Parade", desc: "Our beloved morning costume parade on campus for students and families.", link: "#events", color: "sage" },
     { month: "November", date: "Nov 12–19", title: "Book Fair", desc: "Stock up on great reads! Every book purchased helps grow our school and classroom libraries.", link: "#committees", signupUrl: "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/", color: "sky" },
     { month: "November", date: "Nov 30", title: "PTO Meeting (8:15 AM – Library)", desc: "Holiday Gift Shop & Winter events planning (5th Monday due to Thanksgiving).", link: "#meetings", color: "sky", isMeeting: true },
-    { month: "December", date: "Dec 1–4", title: "Family Gift Basket Collection", desc: "During that time, gifts are collected to create holiday baskets for families at our school that need a little help making the holidays magical.", link: "#events", color: "gold" },
+    { month: "December", date: "Dec 1–4", title: "Family Gift Basket Collection", desc: "During that time, gifts are collected to create holiday baskets for families at our school that need a little help making the holidays magical.", link: "#events", signupUrl: "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/", color: "gold" },
     { month: "December", date: "Dec 7–11", title: "Holiday Gift Shop", desc: "Students shop for affordable, kid-friendly holiday gifts for family members and loved ones.", link: "#events", color: "gold" },
     { month: "January", date: "Jan 25", title: "PTO Meeting (8:15 AM – Library)", desc: "Mid-year budget check-in and February family events prep.", link: "#meetings", color: "sage", isMeeting: true },
     { month: "January", date: "Jan 29", title: "Chuck E Cheese Night", desc: "Dine and play out with Owl families! A percentage of sales comes right back to Old Orchard PTO.", link: "#events", color: "sage" },
@@ -282,7 +282,11 @@ function renderSpotlightBanner(eventsList, meetingsList) {
     }
     return items.map((ev) => {
       const isBookFair = ev.title && ev.title.toLowerCase().includes("book fair");
-      const signupUrl = ev.signupUrl || (isBookFair ? "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/" : "");
+      const isGiftBasket = ev.title && ev.title.toLowerCase().includes("gift basket");
+      const signupUrl =
+        ev.signupUrl ||
+        (isBookFair ? "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/" : "") ||
+        (isGiftBasket ? "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/" : "");
       const isMeeting = ev.isMeeting || (ev.title && ev.title.toLowerCase().includes("pto meeting"));
       return `
       <li class="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-slate-200/80 shadow-xs">
