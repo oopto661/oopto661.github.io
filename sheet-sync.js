@@ -1150,7 +1150,26 @@ function enhanceEmailLinks() {
   });
 }
 
+/**
+ * Hide time-sensitive banners after their end date (inclusive of the end date)
+ */
+function hideExpiredBanners() {
+  const now = new Date();
+  document.querySelectorAll("[data-expires-after]").forEach((el) => {
+    const raw = el.getAttribute("data-expires-after");
+    if (!raw) return;
+    const parts = raw.split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return;
+    // Expire at midnight at the start of the day after YYYY-MM-DD
+    const expiresAt = new Date(parts[0], parts[1] - 1, parts[2] + 1, 0, 0, 0, 0);
+    if (now >= expiresAt) {
+      el.classList.add("hidden");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  hideExpiredBanners();
   initGoogleSheetSync();
   setupCalendarFilters();
   setupContactForm();
