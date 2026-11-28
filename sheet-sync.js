@@ -890,13 +890,17 @@ function setupContactForm() {
         submitBtn.disabled = true;
         submitBtn.textContent = "Sending Message...";
       }
-      const response = await fetch(actionUrl, {
+      const ajaxUrl = actionUrl.includes("formsubmit.co/ajax/")
+        ? actionUrl
+        : actionUrl.replace("https://formsubmit.co/", "https://formsubmit.co/ajax/");
+      const response = await fetch(ajaxUrl, {
         method: "POST",
         body: formData,
         headers: { Accept: "application/json" }
       });
 
-      if (response.ok) {
+      const result = await response.json().catch(() => null);
+      if (response.ok && (!result || (result.success !== "false" && result.success !== false))) {
         form.reset();
         statusBox.classList.remove("hidden", "bg-red-50", "text-red-800", "border-red-200");
         statusBox.classList.add("bg-[#E2F0CB]/60", "text-[#1B2668]", "border-[#c5e09b]");
@@ -905,7 +909,8 @@ function setupContactForm() {
           <p class="text-xs text-slate-700 mt-0.5">A member of the Old Orchard PTO Board will get back to you soon.</p>
         `;
       } else {
-        throw new Error("Form submission returned non-200 status");
+        console.warn("FormSubmit response:", result);
+        throw new Error(result?.message || "Form submission returned non-200 status");
       }
     } catch (err) {
       statusBox.classList.remove("hidden");
