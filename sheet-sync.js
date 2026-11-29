@@ -11,7 +11,7 @@
  * directly in `index.html` for an instantaneous 0.1s initial load and offline support!
  */
 
-const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRjCFGy-Rjqhbn1FLaf1GNtP_irKnAFEfFf9EkgO7GEusMsQi_sGXtw6XeJGLOJPTlO0aiA17QS46e6/pub?gid=252000025&single=true&output=csv";
+const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQokx66oru352ydQPeOkoKkDdrEun4lWUbbBcJTXT2jElp4O_dTnY3WMB6vfC0g-0pLvDqlqIKO1jeu/pub?output=csv";
 const CACHE_KEY = "oo_pto_sheet_cache_v26_27";
 
 // Default Baked-In 2026-2027 Dataset (used for instant spotlight computation & fallback)
