@@ -30,7 +30,7 @@ const DEFAULT_PTO_DATA = {
     { month: "November", date: "Nov 12–19", title: "Book Fair", desc: "Stock up on great reads! Every book purchased helps grow our school and classroom libraries.", link: "#committees", signupUrl: "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/", color: "sky" },
     { month: "November", date: "Nov 30", title: "PTO Meeting (8:15 AM – Library)", desc: "Holiday Gift Shop & Winter events planning (5th Monday due to Thanksgiving).", link: "#meetings", color: "sky", isMeeting: true },
     { month: "December", date: "Dec 1–4", title: "Family Gift Basket Collection", desc: "During that time, gifts are collected to create holiday baskets for families at our school that need a little help making the holidays magical.", link: "#events", signupUrl: "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/", color: "gold" },
-    { month: "December", date: "Dec 7–11", title: "Holiday Gift Shop", desc: "Students shop for affordable, kid-friendly holiday gifts for family members and loved ones.", link: "#events", color: "gold" },
+    { month: "December", date: "Dec 7–11", title: "Holiday Gift Shop", desc: "Students shop for affordable, kid-friendly holiday gifts for family members and loved ones.", link: "#events", signupUrl: "https://m.signupgenius.com/#!/showSignUp/10C084EA4AA2FAAFBC16-67425888-2026?useFullSite=false", color: "gold" },
     { month: "January", date: "Jan 25", title: "PTO Meeting (8:15 AM – Library)", desc: "Mid-year budget check-in and February family events prep.", link: "#meetings", color: "sage", isMeeting: true },
     { month: "January", date: "Jan 29", title: "Chuck E Cheese Night", desc: "Dine and play out with Owl families! A percentage of sales comes right back to Old Orchard PTO.", link: "#events", color: "sage" },
     { month: "February", date: "Feb 16", title: "Bingo For Books", desc: "Free family bingo night where every winning card takes home a brand-new book!", link: "#committees", color: "sky" },
@@ -283,10 +283,12 @@ function renderSpotlightBanner(eventsList, meetingsList) {
     return items.map((ev) => {
       const isBookFair = ev.title && ev.title.toLowerCase().includes("book fair");
       const isGiftBasket = ev.title && ev.title.toLowerCase().includes("gift basket");
+      const isGiftShop = ev.title && ev.title.toLowerCase().includes("holiday gift shop");
       const signupUrl =
         ev.signupUrl ||
         (isBookFair ? "https://www.signupgenius.com/go/10C0F4EAFA829A5FACE9-67152926-fall/142189332#/" : "") ||
-        (isGiftBasket ? "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/" : "");
+        (isGiftBasket ? "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/" : "") ||
+        (isGiftShop ? "https://m.signupgenius.com/#!/showSignUp/10C084EA4AA2FAAFBC16-67425888-2026?useFullSite=false" : "");
       const isMeeting = ev.isMeeting || (ev.title && ev.title.toLowerCase().includes("pto meeting"));
       return `
       <li class="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-slate-200/80 shadow-xs">
@@ -604,14 +606,20 @@ function applySyncedDataToDOM(data) {
         const listHTML = items.map((item) => {
           const isM = item.isMeeting || item.title.includes("PTO Meeting");
           const badgeClass = isM ? "bg-[#1B2668] text-white" : style.pill;
+          const lowerTitle = (item.title || "").toLowerCase();
+          const itemSignupUrl =
+            item.signupUrl ||
+            (lowerTitle.includes("gift basket") ? "https://www.signupgenius.com/go/10C0D4CA9AE2EA3F4C70-67309824-holiday?useFullSite=true#/" : "") ||
+            (lowerTitle.includes("holiday gift shop") ? "https://m.signupgenius.com/#!/showSignUp/10C084EA4AA2FAAFBC16-67425888-2026?useFullSite=false" : "");
           return `
           <li class="flex items-start gap-2.5 text-sm ${isM ? "pt-1 border-t border-slate-200/60" : ""}">
             <span class="inline-block px-2 py-0.5 rounded-md font-bold text-xs whitespace-nowrap mt-0.5 ${badgeClass}">
               ${escapeHTML(item.date)}
             </span>
             <div>
-              <span class="font-semibold text-slate-800 leading-snug ${isM ? "text-[#1B2668] font-bold block" : ""}">${escapeHTML(item.title)}</span>
+              <span class="font-semibold text-slate-800 leading-snug ${isM ? "text-[#1B2668] font-bold block" : itemSignupUrl ? "block" : ""}">${escapeHTML(item.title)}</span>
               ${isM && !item.title.includes("8:15 AM") ? `<span class="text-[11px] text-slate-500 font-medium block">8:15 AM &bull; Library</span>` : ""}
+              ${itemSignupUrl ? `<a href="${escapeHTML(itemSignupUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-[#1B2668] hover:text-[#D81E28] underline underline-offset-2 mt-0.5">Sign Up to Help &rarr;</a>` : ""}
             </div>
           </li>
         `;
