@@ -54,7 +54,7 @@ $monthData = @(
     )},
     @{ Name="December"; X=43; Y=416; W=154; H=115; Lines=@(
         @{ T="1–4 – Family Gift Basket Collection"; M=$false; Sub=$true },
-        @{ T="7–11 – Holiday Gift Shop"; M=$false }
+        @{ T="14–18 – Holiday Gift Shop"; M=$false }
     )},
     @{ Name="January"; X=218; Y=416; W=154; H=115; Lines=@(
         @{ T="25 – PTO Meeting (8:15 AM)"; M=$true },
